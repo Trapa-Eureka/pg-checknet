@@ -5,7 +5,8 @@ export const DEFAULT_MAX_CHARS = 10_000;
 export interface Target {
   /** `comments` or `schema.comments`. Case-sensitive. */
   table: string;
-  column: string;
+  /** Text column to read. Not needed for enforce and remove. */
+  column?: string;
   featuresColumn?: string;
   constraint?: string;
   /** Only the first N characters are read. */
@@ -25,6 +26,11 @@ export function quoteLiteral(value: string): string {
   return value.includes("\\") ? `E${quoted.replaceAll("\\", "\\\\")}` : quoted;
 }
 
+function sourceColumn(t: Target): string {
+  if (!t.column) throw new Error("Target needs a column");
+  return quoteIdent(t.column);
+}
+
 function names(t: Target) {
   const parts = t.table.split(".");
   if (parts.length > 2) throw new Error("Use table or schema.table");
@@ -35,7 +41,6 @@ function names(t: Target) {
   return {
     table,
     fn,
-    column: quoteIdent(t.column),
     features: quoteIdent(t.featuresColumn ?? "checknet_features"),
     constraint: quoteIdent(t.constraint ?? "looks_like_spam"),
     maxChars,
@@ -80,7 +85,7 @@ export function scoreSql(model: Model, target: Target): string {
     "Adding a stored generated column rewrites and locks the table.",
   ])}
 alter table ${n.table}
-  add column ${n.features} float8[] generated always as (${featuresExpression(model, n.column, n.maxChars)}) stored;
+  add column ${n.features} float8[] generated always as (${featuresExpression(model, sourceColumn(target), n.maxChars)}) stored;
 
 create function ${n.fn}(f float8[]) returns float8
   language sql immutable parallel safe
@@ -112,7 +117,7 @@ export function rejectSql(model: Model, target: Target): string {
     "Adding a stored generated column rewrites and locks the table.",
   ])}
 alter table ${n.table}
-  add column ${n.features} float8[] generated always as (${featuresExpression(model, n.column, n.maxChars)}) stored,
+  add column ${n.features} float8[] generated always as (${featuresExpression(model, sourceColumn(target), n.maxChars)}) stored,
   ${checkClause(model, n)};
 `;
 }
