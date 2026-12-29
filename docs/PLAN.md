@@ -2,6 +2,8 @@
 
 Each step must meet its "done" test before the next one starts.
 
+Status: steps 1 to 5 are written and pass locally on Postgres 14 to 19. GitHub Actions has not run yet.
+
 | Step | Work | Done when |
 | --- | --- | --- |
 | 1. Repository | Layout, license, CI | A smoke test passes in GitHub Actions |

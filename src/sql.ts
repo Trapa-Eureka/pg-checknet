@@ -49,7 +49,8 @@ function names(t: Target) {
 
 /** The generated column: one 0/1 value per feature. NULL text gives NULL values. */
 export function featuresExpression(model: Model, column: string, maxChars: number): string {
-  const input = `left(${column}::text, ${maxChars})`;
+  // COLLATE "C" keeps case matching ASCII-only, whatever the database locale is.
+  const input = `left(${column}::text, ${maxChars}) collate "C"`;
   const items = model.features.map((f) => {
     const { pattern, ignoreCase } = featurePattern(f);
     return `(${input} ${ignoreCase ? "~*" : "~"} ${quoteLiteral(pattern)})::int`;

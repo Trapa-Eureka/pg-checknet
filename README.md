@@ -2,22 +2,124 @@
 
 A neural network that lives inside a Postgres `CHECK` constraint.
 
-> Work in progress. Nothing to install yet.
+```
+insert into comments (body) values ('URGENT! You won a cash prize. Call 09061234567 now to claim');
+ERROR:  new row for relation "comments" violates check constraint "looks_like_spam"
+```
 
-The goal is a small CLI that compiles a tiny trained model into one plain SQL
-migration. Postgres then scores each row on `INSERT` and can reject spam by
-itself: no extension, no API call, no inference server.
+pg-checknet compiles a tiny trained model into plain SQL. Postgres scores each
+row on `INSERT` and `UPDATE`. There is no extension, no API call and no
+inference server.
 
-See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
+> Not on npm yet. For now, clone the repository, then run `npm install`,
+> `npm run build` and `node dist/cli.js`.
+
+## Use it
+
+Start in score mode. It stores what the model needs, and rejects nothing.
+
+```sh
+pg-checknet generate --table comments --column body -o score.sql
+psql "$DATABASE_URL" -f score.sql
+```
+
+Look at what it would reject. The exact query is printed at the end of the file.
+
+```sql
+select * from comments where comments_spam_score(checknet_features) >= 0.2889;
+```
+
+If you agree with it, turn on the constraint. You can undo everything at any time.
+
+```sh
+pg-checknet enforce --table comments -o enforce.sql
+pg-checknet remove  --table comments -o remove.sql
+```
+
+Try a text without a database:
+
+```sh
+pg-checknet test "FREE prize! Call 0900123456"
+```
+
+Run `pg-checknet --help` for all options, including your own `model.json`.
+
+## Handle the rejection in your app
+
+A blocked row fails with SQLSTATE `23514`. Do not lose the user's text:
+
+```ts
+try {
+  await db.query("insert into comments (body) values ($1)", [body]);
+} catch (e) {
+  if (e.code === "23514" && e.constraint === "looks_like_spam") {
+    return { status: 422, message: "This looks like spam. Please edit it and try again.", body };
+  }
+  throw e;
+}
+```
+
+## How it works
+
+1. A stored generated column turns the text into 69 zeros and ones: 64 words and
+   5 patterns, such as links or long numbers.
+2. The `CHECK` holds the network itself, written out as arithmetic: 69 inputs,
+   8 hidden neurons, 1 output.
+
+Python, JavaScript and Postgres scores agree to within 1e-9.
+
+## How good is it?
+
+Mean over 10 random splits of the SMS Spam Collection:
+
+| Model | Spam caught | Ham wrongly rejected |
+| --- | --- | --- |
+| `spam-en` (neural network) | 90.5% | 0.28% |
+| `spam-en-linear` (no hidden layer) | 87.9% | 0.18% |
+
+The plain linear model is almost as good and faster. The network is here because
+it fits, not because you need it. These are old English SMS messages, so check
+score mode on your own data first. Details: [training/README.md](training/README.md).
+
+## What it costs
+
+Postgres 18.7, one run on a cloud machine. Compare the rows, not the absolute numbers.
+
+| Setup | Text length | One row per `INSERT` | 1,000 rows per `INSERT` |
+| --- | --- | --- | --- |
+| No constraint | 1,000 | 0.44 ms | 0.006 ms/row |
+| Score mode | 1,000 | 3.04 ms | 1.590 ms/row |
+| Reject mode | 1,000 | 6.25 ms | 1.599 ms/row |
+| Reject mode, linear | 1,000 | 3.59 ms | 1.777 ms/row |
+| No constraint | 10,000 | 0.66 ms | 0.042 ms/row |
+| Reject mode | 10,000 | 13.19 ms | 8.467 ms/row |
+
+Run `scripts/bench.mjs` to measure your own server.
+
+## Know before you use it
+
+- **It is a first filter, not security.** Anyone who can read the schema can read
+  the weights, and simple misspellings get through.
+- **It can block real people.** That is why score mode is the default.
+- **Adding it rewrites and locks the table.** Plan for this on a large table.
+- **Old spam rows stay, but you cannot update them** while the constraint is on.
+- **Only the first 10,000 characters are read.** Change this with `--max-chars`.
+- **`NULL` passes.** Add `NOT NULL` if you need it.
+
+Tested on Postgres 14 to 19.
 
 ## Development
 
 ```sh
 npm install
-npm test
-npm run build
+npm test                                   # in-process Postgres (PGlite)
+DATABASE_URL=postgres://... npm test       # a real server
 ```
+
+The roadmap is in [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 
-MIT
+Code: MIT. The bundled models were trained on the
+[SMS Spam Collection](https://doi.org/10.24432/C5CC84) by Tiago Almeida and
+J. M. Hidalgo, CC BY 4.0.
