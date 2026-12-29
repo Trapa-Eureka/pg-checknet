@@ -25,7 +25,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:all": "node scripts/test-matrix.mjs",
+    "check": "npm run typecheck && npm run build && npm run test:all"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

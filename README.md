@@ -110,8 +110,11 @@ Tested on Postgres 14 to 19.
 ```sh
 npm install
 npm test                                   # in-process Postgres (PGlite)
-DATABASE_URL=postgres://... npm test       # a real server
+npm run check                              # everything, on Postgres 14 to 19
 ```
+
+`npm run check` downloads free Postgres builds into `.cache/` and needs no Docker.
+Run it before every release. There is no hosted CI.
 
 The roadmap is in [docs/PLAN.md](docs/PLAN.md).
 

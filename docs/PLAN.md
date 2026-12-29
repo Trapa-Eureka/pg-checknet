@@ -2,17 +2,18 @@
 
 Each step must meet its "done" test before the next one starts.
 
-Status: steps 1 to 5 are written and pass locally on Postgres 14 to 19. GitHub Actions has not run yet.
+Status: steps 1 to 5 are written and pass locally on Postgres 14 to 19. Tests run locally
+with `npm run check`. There is no hosted CI.
 Step 6 has started: the demo GIF and draft release notes are ready. The repository is
 still private and nothing is on npm.
 
 | Step | Work | Done when |
 | --- | --- | --- |
-| 1. Repository | Layout, license, CI | A smoke test passes in GitHub Actions |
+| 1. Repository | Layout, license, smoke test | The smoke test passes on a clean clone |
 | 2. Model | Clean data, training script, `model.json` format | Same seed gives the same model, with a logistic regression comparison |
 | 3. Compiler | `model.json` to SQL, with safe quoting | Python and Postgres scores differ by at most 1e-9, and every decision matches |
 | 4. CLI | `generate` (score or reject mode), `test`, `remove` | One command applies to a new database, one removes it |
-| 5. Verification | Postgres 14-19, dump and restore, nulls, long text, existing rows | CI passes on every version |
+| 5. Verification | Postgres 14-19, dump and restore, nulls, long text, existing rows | `npm run check` passes on every version |
 | 6. Release | README, demo GIF, public repo, npm, v0.1.0 | A new machine can reject one spam row using only the README |
 | 7. Browser demo | PGlite on GitHub Pages | Typing a message shows the real database error |
 

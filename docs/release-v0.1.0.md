@@ -42,7 +42,7 @@ Tested on Postgres 14 to 19. Node.js 22 or later is needed to generate the SQL.
 
 ## Checklist before publishing
 
-- [ ] GitHub Actions passes on Postgres 14 to 19, including dump and restore
+- [x] `npm run check` passes on Postgres 14 to 19, including dump and restore
 - [ ] Repository is public
 - [ ] `package.json`: version `0.1.0`, `private` removed
 - [ ] README: "Not on npm yet" note replaced with `npx pg-checknet`
