@@ -1,0 +1,36 @@
+{
+  "name": "pg-checknet",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A neural network that lives inside a Postgres CHECK constraint.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Jinho Son",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Trapa-Eureka/pg-checknet.git"
+  },
+  "bin": {
+    "pg-checknet": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "models"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
