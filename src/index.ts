@@ -5,3 +5,13 @@ const pkg = JSON.parse(
 ) as { version: string };
 
 export const version: string = pkg.version;
+
+export { loadModel, parseModel, score, type Feature, type Layer, type Model } from "./model.js";
+export {
+  DEFAULT_MAX_CHARS,
+  enforceSql,
+  rejectSql,
+  removeSql,
+  scoreSql,
+  type Target,
+} from "./sql.js";
