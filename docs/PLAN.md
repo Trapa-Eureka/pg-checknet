@@ -3,6 +3,8 @@
 Each step must meet its "done" test before the next one starts.
 
 Status: steps 1 to 5 are written and pass locally on Postgres 14 to 19. GitHub Actions has not run yet.
+Step 6 has started: the demo GIF and draft release notes are ready. The repository is
+still private and nothing is on npm.
 
 | Step | Work | Done when |
 | --- | --- | --- |

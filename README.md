@@ -2,10 +2,7 @@
 
 A neural network that lives inside a Postgres `CHECK` constraint.
 
-```
-insert into comments (body) values ('URGENT! You won a cash prize. Call 09061234567 now to claim');
-ERROR:  new row for relation "comments" violates check constraint "looks_like_spam"
-```
+![Terminal demo: Postgres accepts a normal comment and rejects a spam comment with a CHECK constraint error](docs/demo.gif)
 
 pg-checknet compiles a tiny trained model into plain SQL. Postgres scores each
 row on `INSERT` and `UPDATE`. There is no extension, no API call and no
