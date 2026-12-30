@@ -1,5 +1,6 @@
 // Runs the Oracle tests on a real Oracle Database Free server in Docker.
 // Usage: npm run test:oracle
+//        npm run bench:oracle      measure insert speed instead
 // The first run downloads the image (about 700 MB). The container is removed at the end.
 // To use your own server instead, set ORACLE_URL=oracledb://user:password@host:1521/service
 // and run: npx vitest run test/oracle.test.ts
@@ -45,7 +46,10 @@ try {
     await sleep(3_000);
   }
   const port = docker("port", name, "1521/tcp").split("\n")[0].split(":").pop();
-  const result = spawnSync("npx", ["vitest", "run", "test/oracle.test.ts"], {
+  const command = process.argv.includes("--bench")
+    ? [process.execPath, ["scripts/bench-oracle.mjs"]]
+    : ["npx", ["vitest", "run", "test/oracle.test.ts"]];
+  const result = spawnSync(...command, {
     stdio: "inherit",
     env: { ...process.env, ORACLE_URL: `oracledb://checknet:${password}@127.0.0.1:${port}/FREEPDB1` },
   });

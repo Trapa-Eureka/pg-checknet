@@ -29,6 +29,6 @@ Step 6 is done: v0.1.0 is on GitHub and npm. Step 7 is written: `docs/index.html
 | --- | --- |
 | Korean, Chinese, Japanese and Spanish starter models | Done |
 | Train on your own CSV, offline | Done |
-| Oracle | Written. Waiting for a run on a real server (`npm run test:oracle`) |
+| Oracle | Passes on Oracle Database Free (`npm run test:oracle`). Speed not measured yet (`npm run bench:oracle`) |
 | Tibero | Written, not tested. Needs someone with a Tibero server |
 | Language model server | Guide only, in `docs/offline.md` |

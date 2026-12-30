@@ -29,7 +29,8 @@
     "check": "npm run typecheck && npm run build && npm run test:all",
     "prepublishOnly": "npm run typecheck && npm run build",
     "build:demo": "npm run build && node scripts/build-demo.mjs",
-    "test:oracle": "npm run build && node scripts/test-oracle.mjs"
+    "test:oracle": "npm run build && node scripts/test-oracle.mjs",
+    "bench:oracle": "npm run build && node scripts/test-oracle.mjs --bench"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

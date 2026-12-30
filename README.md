@@ -106,7 +106,7 @@ In Oracle the new column is invisible, so inserts without a column list keep wor
 | Database | State |
 | --- | --- |
 | Postgres 14 to 19 | Tested |
-| Oracle | The generated SQL is checked against Python, but **has not run on a real server yet** |
+| Oracle | Tested on Oracle Database Free in Docker. Insert speed is not measured yet |
 | Tibero | Same SQL with small changes. **Never run on Tibero** |
 
 ## Without internet access
@@ -162,6 +162,7 @@ npm install
 npm test                                   # in-process Postgres (PGlite)
 npm run check                              # everything, on Postgres 14 to 19
 npm run test:oracle                        # a real Oracle in Docker
+npm run bench:oracle                       # insert speed on Oracle
 npm run build:demo                         # refresh the data for the browser demo
 ```
 
