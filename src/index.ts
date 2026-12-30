@@ -15,3 +15,12 @@ export {
   scoreSql,
   type Target,
 } from "./sql.js";
+export {
+  ORACLE_MAX_CHARS,
+  oracleEnforceSql,
+  oracleRejectSql,
+  oracleRemoveSql,
+  oracleScoreSql,
+  splitOracleScript,
+  type OracleDialect,
+} from "./oracle.js";

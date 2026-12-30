@@ -16,6 +16,9 @@ npx pg-checknet --help
 
 It needs Node.js 22 or later. It only prints SQL and never connects to your database.
 
+> Languages other than English, Oracle, Tibero and training on your own data are new
+> and not on npm yet. For now, clone the repository and run `npm install && npm run build`.
+
 ## Use it
 
 Start in score mode. It stores what the model needs, and rejects nothing.
@@ -70,7 +73,50 @@ try {
 
 Python, JavaScript and Postgres scores agree to within 1e-9.
 
+## Languages
+
+Pick a model with `--model`. To guard one table with several, give each a `--suffix`:
+
+```sh
+npx pg-checknet generate --table comments --column body --model spam-ko --suffix ko
+```
+
+| Model | Real scam messages caught | Real normal text wrongly rejected | The same text plus a link, phone number or price |
+| --- | --- | --- | --- |
+| `spam-ko` Korean | 11 of 27 (41%) | 0.36% | 0.9% |
+| `spam-zh` Chinese | 25 of 105 (24%) | 0.30% | 2.7% |
+| `spam-ja` Japanese | 60 of 73 (82%) | 0.37% | 6.9% |
+| `spam-es` Spanish | 1,139 of 1,397 (82%) | 0.44% | 2.0% |
+
+**These four are starters.** We found no open data set with real spam and real normal
+messages in these languages, so they learned mostly from examples written for this
+project. The Korean and Chinese tests are small. Japanese also rejects some polite
+business notices. Use score mode, and [train on your own data](docs/offline.md) when you can.
+
+## Oracle and Tibero
+
+```sh
+npx pg-checknet generate --db oracle --table COMMENTS --column BODY -o score.sql
+```
+
+These databases have no array columns, so a trigger stores the zeros and ones as text.
+The `CHECK` still computes the network. A rejected row fails with `ORA-02290`.
+In Oracle the new column is invisible, so inserts without a column list keep working.
+
+| Database | State |
+| --- | --- |
+| Postgres 14 to 19 | Tested |
+| Oracle | The generated SQL is checked against Python, but **has not run on a real server yet** |
+| Tibero | Same SQL with small changes. **Never run on Tibero** |
+
+## Without internet access
+
+Everything here works in a closed network. See [docs/offline.md](docs/offline.md)
+([한국어](docs/offline.ko.md)).
+
 ## How good is it?
+
+The English model:
 
 Mean over 10 random splits of the SMS Spam Collection:
 
@@ -108,7 +154,6 @@ Run `scripts/bench.mjs` to measure your own server.
 - **Only the first 10,000 characters are read.** Change this with `--max-chars`.
 - **`NULL` passes.** Add `NOT NULL` if you need it.
 
-Tested on Postgres 14 to 19.
 
 ## Development
 
@@ -116,6 +161,7 @@ Tested on Postgres 14 to 19.
 npm install
 npm test                                   # in-process Postgres (PGlite)
 npm run check                              # everything, on Postgres 14 to 19
+npm run test:oracle                        # a real Oracle in Docker
 npm run build:demo                         # refresh the data for the browser demo
 ```
 
@@ -126,6 +172,10 @@ The roadmap is in [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 
-Code: MIT. The bundled models were trained on the
-[SMS Spam Collection](https://doi.org/10.24432/C5CC84) by Tiago Almeida and
-J. M. Hidalgo, CC BY 4.0.
+Code: MIT. The bundled models learned from these sources:
+
+- [SMS Spam Collection](https://doi.org/10.24432/C5CC84) by Tiago Almeida and J. M. Hidalgo, CC BY 4.0 (English)
+- [Fishing for Smishing](https://github.com/reportsmishing/Smishing-Dataset-IMC25) by Sharad Agarwal, Antonis Papasavva,
+  Guillermo Suarez-Tangil and Marie Vasek, ACM IMC 2025, CC BY 4.0 (Japanese and Spanish)
+- [Common Voice](https://github.com/common-voice/common-voice) sentences, CC0 (all but English)
+- Examples written for this project, in `training/seed/`, MIT (all but English)

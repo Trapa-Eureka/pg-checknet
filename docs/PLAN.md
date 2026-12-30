@@ -22,3 +22,13 @@ Step 6 is done: v0.1.0 is on GitHub and npm. Step 7 is written: `docs/index.html
 - One hidden layer only: a Postgres generated column cannot read another generated column.
 - Score mode is the default. Reject mode is opt-in, because a false positive loses a user's text.
 - Out of scope for v0.1: Tagalog models, SQLite, MySQL, dashboards.
+
+## v0.2
+
+| Step | State |
+| --- | --- |
+| Korean, Chinese, Japanese and Spanish starter models | Done |
+| Train on your own CSV, offline | Done |
+| Oracle | Written. Waiting for a run on a real server (`npm run test:oracle`) |
+| Tibero | Written, not tested. Needs someone with a Tibero server |
+| Language model server | Guide only, in `docs/offline.md` |

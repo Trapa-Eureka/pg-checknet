@@ -28,6 +28,11 @@ const EDGE = "[^A-Za-z0-9_]";
 const LATIN_EDGE = "[^A-Za-z0-9_À-ÖØ-öø-ÿ]";
 const ACCENTS: Record<string, string> = { a: "aáÁ", e: "eéÉ", i: "iíÍ", n: "nñÑ", o: "oóÓ", u: "uúÚüÜ" };
 
+/** Accented letter -> plain letter, for the letters in ACCENTS. */
+export const LATIN_FOLD: Record<string, string> = Object.fromEntries(
+  Object.entries(ACCENTS).flatMap(([plain, group]) => Array.from(group.slice(1), (c) => [c, plain])),
+);
+
 export type Matcher =
   | { kind: "contains"; values: string[] }
   | { kind: "regex"; pattern: string; ignoreCase: boolean };
