@@ -1,12 +1,14 @@
-# v0.1.0 release notes (draft)
-
-> Not released yet. Remove this block and the checklist before publishing.
+# v0.1.0
 
 **A neural network that lives inside a Postgres `CHECK` constraint.**
 
 pg-checknet turns a small trained model into plain SQL. Postgres then scores
 each row by itself and can reject spam on `INSERT`. It needs no extension, no
 API call and no inference server.
+
+```sh
+npx pg-checknet --help
+```
 
 ## What is in it
 
@@ -39,12 +41,3 @@ messages, so check score mode on your own data first.
 - English only.
 
 Tested on Postgres 14 to 19. Node.js 22 or later is needed to generate the SQL.
-
-## Checklist before publishing
-
-- [x] `npm run check` passes on Postgres 14 to 19, including dump and restore
-- [ ] Repository is public
-- [ ] `package.json`: version `0.1.0`, `private` removed
-- [ ] README: "Not on npm yet" note replaced with `npx pg-checknet`
-- [ ] Package published to npm and tried on a clean machine
-- [ ] Tag `v0.1.0` created and these notes used as the GitHub release text

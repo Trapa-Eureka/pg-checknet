@@ -1,7 +1,6 @@
 {
   "name": "pg-checknet",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "A neural network that lives inside a Postgres CHECK constraint.",
   "type": "module",
   "license": "MIT",
@@ -27,7 +26,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:all": "node scripts/test-matrix.mjs",
-    "check": "npm run typecheck && npm run build && npm run test:all"
+    "check": "npm run typecheck && npm run build && npm run test:all",
+    "prepublishOnly": "npm run typecheck && npm run build"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -36,5 +36,17 @@
     "pg": "^8.23.1",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "homepage": "https://github.com/Trapa-Eureka/pg-checknet#readme",
+  "bugs": {
+    "url": "https://github.com/Trapa-Eureka/pg-checknet/issues"
+  },
+  "keywords": [
+    "postgres",
+    "postgresql",
+    "neural-network",
+    "spam",
+    "check-constraint",
+    "sql"
+  ]
 }

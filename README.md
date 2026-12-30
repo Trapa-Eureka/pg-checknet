@@ -8,15 +8,18 @@ pg-checknet compiles a tiny trained model into plain SQL. Postgres scores each
 row on `INSERT` and `UPDATE`. There is no extension, no API call and no
 inference server.
 
-> Not on npm yet. For now, clone the repository, then run `npm install`,
-> `npm run build` and `node dist/cli.js`.
+```sh
+npx pg-checknet --help
+```
+
+It needs Node.js 22 or later. It only prints SQL and never connects to your database.
 
 ## Use it
 
 Start in score mode. It stores what the model needs, and rejects nothing.
 
 ```sh
-pg-checknet generate --table comments --column body -o score.sql
+npx pg-checknet generate --table comments --column body -o score.sql
 psql "$DATABASE_URL" -f score.sql
 ```
 
@@ -29,17 +32,17 @@ select * from comments where comments_spam_score(checknet_features) >= 0.2889;
 If you agree with it, turn on the constraint. You can undo everything at any time.
 
 ```sh
-pg-checknet enforce --table comments -o enforce.sql
-pg-checknet remove  --table comments -o remove.sql
+npx pg-checknet enforce --table comments -o enforce.sql
+npx pg-checknet remove  --table comments -o remove.sql
 ```
 
 Try a text without a database:
 
 ```sh
-pg-checknet test "FREE prize! Call 0900123456"
+npx pg-checknet test "FREE prize! Call 0900123456"
 ```
 
-Run `pg-checknet --help` for all options, including your own `model.json`.
+Run `npx pg-checknet --help` for all options, including your own `model.json`.
 
 ## Handle the rejection in your app
 
