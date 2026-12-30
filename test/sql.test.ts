@@ -73,3 +73,19 @@ test("rejects broken models", () => {
   expect(() => parseModel({ ...ok, layers: [...ok.layers, ok.layers[1]] })).toThrow(/hidden layer/);
   expect(() => parseModel({ ...ok, layers: [ok.layers[1]] })).toThrow(/finite weights/);
 });
+
+test("two languages guard one table", async () => {
+  const db = await openDb();
+  await db.exec("create table t (body text)");
+  const ko = { table: "t", column: "body", suffix: "ko" };
+  await db.exec(rejectSql(model, { table: "t", column: "body" }));
+  await db.exec(scoreSql(loadModel("spam-ko"), ko));
+  await db.exec(enforceSql(loadModel("spam-ko"), ko));
+  const add = (text: string) => db.query("insert into t (body) values ($1)", [text]);
+  await add("오늘 점심 같이 먹을래?");
+  await expect(add(SPAM)).rejects.toMatchObject({ constraint: "looks_like_spam" });
+  await expect(add("(광고) 무료 상담! 당일 대출 가능 최대 500만원 문의 070-1234-5678")).rejects.toMatchObject({ constraint: "looks_like_spam_ko" });
+  await db.exec(removeSql(ko));
+  await add("(광고) 무료 상담! 당일 대출 가능 최대 500만원 문의 070-1234-5678");
+  await db.close();
+});

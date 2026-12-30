@@ -1,4 +1,4 @@
-import { featurePattern, type Model } from "./model.js";
+import { matcher, type Model } from "./model.js";
 
 export const DEFAULT_MAX_CHARS = 10_000;
 
@@ -9,6 +9,8 @@ export interface Target {
   column?: string;
   featuresColumn?: string;
   constraint?: string;
+  /** Added to the default names, so that several models can guard one table. */
+  suffix?: string;
   /** Only the first N characters are read. */
   maxChars?: number;
 }
@@ -35,14 +37,15 @@ function names(t: Target) {
   const parts = t.table.split(".");
   if (parts.length > 2) throw new Error("Use table or schema.table");
   const table = parts.map(quoteIdent).join(".");
-  const fn = [...parts.slice(0, -1), `${parts.at(-1)}_spam_score`].map(quoteIdent).join(".");
+  const suffix = t.suffix ? `_${t.suffix}` : "";
+  const fn = [...parts.slice(0, -1), `${parts.at(-1)}_spam_score${suffix}`].map(quoteIdent).join(".");
   const maxChars = t.maxChars ?? DEFAULT_MAX_CHARS;
   if (!Number.isInteger(maxChars) || maxChars < 1) throw new Error("maxChars must be a positive integer");
   return {
     table,
     fn,
-    features: quoteIdent(t.featuresColumn ?? "checknet_features"),
-    constraint: quoteIdent(t.constraint ?? "looks_like_spam"),
+    features: quoteIdent(t.featuresColumn ?? `checknet_features${suffix}`),
+    constraint: quoteIdent(t.constraint ?? `looks_like_spam${suffix}`),
     maxChars,
   };
 }
@@ -52,8 +55,10 @@ export function featuresExpression(model: Model, column: string, maxChars: numbe
   // COLLATE "C" keeps case matching ASCII-only, whatever the database locale is.
   const input = `left(${column}::text, ${maxChars}) collate "C"`;
   const items = model.features.map((f) => {
-    const { pattern, ignoreCase } = featurePattern(f);
-    return `(${input} ${ignoreCase ? "~*" : "~"} ${quoteLiteral(pattern)})::int`;
+    const m = matcher(f);
+    return m.kind === "contains"
+      ? `(${m.values.map((v) => `strpos(${input}, ${quoteLiteral(v)}) > 0`).join(" or ")})::int`
+      : `(${input} ${m.ignoreCase ? "~*" : "~"} ${quoteLiteral(m.pattern)})::int`;
   });
   return `array[\n    ${items.join(",\n    ")}\n  ]::float8[]`;
 }

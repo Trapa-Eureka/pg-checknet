@@ -38,7 +38,7 @@ async function compare(name: string, texts: string[], expected: number[]) {
   }
 }
 
-describe.each(["spam-en", "spam-en-linear"])("%s", (name) => {
+describe.each(Object.keys(fixture.scores))("%s", (name) => {
   test("JavaScript scorer matches Python", () => {
     const model = loadModel(name);
     fixture.texts.forEach((t, i) => {

@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 
 export type Feature =
+  /** Whole word, A-Z case ignored. */
   | { type: "word"; value: string }
+  /** Whole word written without accents. Also matches the accented spelling. */
+  | { type: "latin-word"; value: string }
+  /** Any of these exact pieces of text. For languages without spaces between words. */
+  | { type: "substring"; values: string[] }
   | { type: "regex"; name: string; pattern: string };
 
 export interface Layer {
@@ -20,12 +25,30 @@ export interface Model {
 }
 
 const EDGE = "[^A-Za-z0-9_]";
+const LATIN_EDGE = "[^A-Za-z0-9_À-ÖØ-öø-ÿ]";
+const ACCENTS: Record<string, string> = { a: "aáÁ", e: "eéÉ", i: "iíÍ", n: "nñÑ", o: "oóÓ", u: "uúÚüÜ" };
 
-/** ASCII-only word edges, so the result does not depend on the database locale. */
-export function featurePattern(f: Feature): { pattern: string; ignoreCase: boolean } {
-  return f.type === "word"
-    ? { pattern: `(^|${EDGE})${f.value}($|${EDGE})`, ignoreCase: true }
-    : { pattern: f.pattern, ignoreCase: false };
+export type Matcher =
+  | { kind: "contains"; values: string[] }
+  | { kind: "regex"; pattern: string; ignoreCase: boolean };
+
+/**
+ * How a feature is matched. Case is ignored for A-Z only and word edges are
+ * spelled out, so the result does not depend on the database locale.
+ */
+export function matcher(f: Feature): Matcher {
+  switch (f.type) {
+    case "substring":
+      return { kind: "contains", values: f.values };
+    case "word":
+      return { kind: "regex", pattern: `(^|${EDGE})${f.value}($|${EDGE})`, ignoreCase: true };
+    case "latin-word": {
+      const word = Array.from(f.value, (c) => (ACCENTS[c] ? `[${ACCENTS[c]}]` : c)).join("");
+      return { kind: "regex", pattern: `(^|${LATIN_EDGE})${word}($|${LATIN_EDGE})`, ignoreCase: true };
+    }
+    case "regex":
+      return { kind: "regex", pattern: f.pattern, ignoreCase: false };
+  }
 }
 
 export function parseModel(input: unknown): Model {
@@ -42,7 +65,12 @@ export function parseModel(input: unknown): Model {
   if (!isNumber(m.threshold)) fail("threshold must be a number");
   if (!Array.isArray(m.features) || m.features.length === 0) fail("features is empty");
   for (const f of m.features) {
-    if (f?.type === "word") {
+    if (f?.type === "substring") {
+      const ok = (v: unknown) => typeof v === "string" && v.length > 0 && v.length <= 64 && !/[\0-\x1f]/.test(v);
+      if (!Array.isArray(f.values) || f.values.length === 0 || !f.values.every(ok)) {
+        fail("substring needs a list of short texts");
+      }
+    } else if (f?.type === "word" || f?.type === "latin-word") {
       if (typeof f.value !== "string" || !/^[a-z0-9_]+$/.test(f.value)) {
         fail(`word ${JSON.stringify(f.value)} must be lowercase ASCII`);
       }
@@ -97,8 +125,11 @@ export function loadModel(nameOrPath: string): Model {
 export function score(model: Model, text: string, maxChars?: number): number {
   const input = maxChars === undefined ? text : Array.from(text).slice(0, maxChars).join("");
   let x = model.features.map((f): number => {
-    const { pattern, ignoreCase } = featurePattern(f);
-    return new RegExp(pattern, ignoreCase ? "i" : "").test(input) ? 1 : 0;
+    const m = matcher(f);
+    const hit = m.kind === "contains"
+      ? m.values.some((v) => input.includes(v))
+      : new RegExp(m.pattern, m.ignoreCase ? "i" : "").test(input);
+    return hit ? 1 : 0;
   });
   for (const layer of model.layers) {
     x = layer.weights.map((row, j) => {

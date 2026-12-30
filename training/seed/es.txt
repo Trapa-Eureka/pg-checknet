@@ -1,0 +1,79 @@
+# Hand-written Spanish examples for training. All names, numbers and links are made up.
+@url=https://abc12.top/x1|bit.ly/3xYz|www.premio-hoy.com|https://seguro-es9.info/a|http://cutt.ly/aB2
+@phone=600123456|+34 611 222 333|912345678|55 1234 5678
+@money=500€|1.000 euros|$5000|1900 eur|300 €
+@pct=50%|70%|90%
+@name=Ana|Luis|mamá|Carlos|Marta
+@code=482913|105577|730264
+spam	¡Felicidades! Has ganado un premio de {money}. Reclámalo aquí {url}
+spam	Enhorabuena, has sido seleccionado para recibir un iPhone gratis {url}
+spam	Su paquete está retenido en aduanas. Pague las tasas aquí {url}
+spam	Correos: no hemos podido entregar su paquete. Actualice su dirección {url}
+spam	Tu cuenta ha sido bloqueada por seguridad. Verifica tus datos {url}
+spam	Estimado cliente, su tarjeta ha sido suspendida. Active el nuevo sistema de seguridad {url}
+spam	Hemos detectado un acceso no autorizado en su cuenta. Si no ha sido usted acceda {url}
+spam	Cargo de {money} en su tarjeta. Si no lo reconoce llame al {phone}
+spam	Préstamo rápido sin papeleo hasta {money}. Solicítalo ya {url}
+spam	Dinero en 10 minutos, sin aval ni nómina. Llama al {phone}
+spam	Gana {money} al día desde casa. Sin experiencia. Escríbeme por WhatsApp {phone}
+spam	Oferta de trabajo: 2 horas al día, {money} semanales. Contacta por WhatsApp {phone}
+spam	Invierte en bitcoin y duplica tu dinero en una semana {url}
+spam	Casino online: bono de bienvenida de {money} gratis. Regístrate {url}
+spam	Apuestas seguras, gana dinero hoy mismo {url}
+spam	Hola mamá, se me ha roto el móvil. Este es mi nuevo número, escríbeme por WhatsApp {phone}
+spam	Papá, es urgente, necesito que me hagas una transferencia de {money}
+spam	Tiene una multa pendiente de pago. Evite el recargo {url}
+spam	Agencia Tributaria: tiene un reembolso pendiente de {money}. Solicítelo {url}
+spam	¡Última oportunidad! {pct} de descuento solo hoy. Compra ahora {url}
+spam	Oferta exclusiva: relojes de lujo con {pct} de descuento {url}
+spam	Pierde 10 kilos en un mes, garantizado. Prueba gratis {url}
+spam	Su suscripción ha caducado. Renueve ahora para no perder el servicio {url}
+spam	Haz clic aquí para recibir tu regalo {url}
+spam	Compra seguidores y me gusta al mejor precio {url}
+spam	Posicionamos tu web en Google, resultados garantizados. Llama {phone}
+spam	Chicas solteras cerca de ti quieren conocerte {url}
+spam	Su factura no ha sido pagada. La línea será cortada hoy. Pague aquí {url}
+spam	URGENTE: su cuenta será cancelada en 24 horas. Confirme su identidad {url}
+spam	Viagra y Cialis baratos, envío discreto {url}
+spam	Has recibido un bizum de {money}. Acéptalo aquí {url}
+spam	Reclama tu bono gratis antes de que caduque {url}
+ham	¿Comemos juntos hoy?
+ham	La reunión se cambia a las tres. Confírmame por favor
+ham	Llego en diez minutos, espérame
+ham	Hola {name}, ¿a qué hora vienes?
+ham	Feliz cumpleaños, que tengas un buen día
+ham	Te he enviado el documento por correo, revísalo cuando puedas
+ham	Gracias por tu ayuda, ya está resuelto
+ham	Mañana va a llover, lleva paraguas
+ham	Mamá, llego tarde a cenar
+ham	Papá, ¿me puedes recoger a las ocho?
+ham	Se me acaba la batería, te llamo luego
+ham	He cambiado de móvil pero el número es el mismo
+ham	Te he hecho la transferencia de {money} de ayer
+ham	Tu código de verificación es {code}. No lo compartas con nadie
+ham	Su código de acceso es {code}
+ham	Su paquete será entregado hoy entre las 10 y las 12
+ham	Su pedido ha sido entregado. Gracias por su compra
+ham	Le recordamos su cita médica mañana a las 9
+ham	Su reserva está confirmada para el viernes
+ham	Compra de {money} con su tarjeta en Supermercado Sol
+ham	La factura de este mes ya está disponible en su área de cliente
+ham	¿Tienen este producto en stock? ¿Cuánto tarda el envío?
+ham	Muy buen producto, lo recomiendo
+ham	El pedido llegó tarde, quiero un reembolso
+ham	¿Hasta cuándo dura la oferta?
+ham	¿El envío es gratis?
+ham	El préstamo del banco tiene un interés muy alto
+ham	No puedo iniciar sesión en mi cuenta, ¿me ayudan?
+ham	El enlace no funciona, mándalo otra vez por favor
+ham	Aquí tienes el documento: https://docs.example.com/a
+ham	Nuestra web es www.example.es
+ham	Gracias por participar en la encuesta
+ham	Mañana por la mañana habrá mantenimiento del servidor
+ham	La impresora no funciona, necesito ayuda técnica
+ham	Muy buen artículo, me ha servido mucho
+ham	Vamos por el {pct} del proyecto
+ham	¡Qué buena noticia!
+ham	El precio de {money} me parece caro
+ham	Escríbeme por WhatsApp cuando llegues
+ham	El premio de literatura fue para una autora joven

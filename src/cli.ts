@@ -32,8 +32,10 @@ Options:
   --table <name>            table or schema.table (case-sensitive)
   --column <name>           text column to read
   --mode <score|reject>     default: score
-  --model <name|file>       spam-en (default), spam-en-linear, or a model.json path
+  --model <name|file>       spam-en (default), spam-es, spam-ja, spam-ko, spam-zh,
+                            spam-en-linear, or the path of your own model.json
   --max-chars <n>           read only the first n characters (default: ${DEFAULT_MAX_CHARS})
+  --suffix <text>           added to all names, to use several models on one table
   --constraint <name>       default: looks_like_spam
   --features-column <name>  default: checknet_features
   -o, --output <file>       write the SQL to a file
@@ -52,6 +54,7 @@ function run(argv: string[]): string {
       model: { type: "string", default: "spam-en" },
       "max-chars": { type: "string", default: String(DEFAULT_MAX_CHARS) },
       constraint: { type: "string" },
+      suffix: { type: "string" },
       "features-column": { type: "string" },
       output: { type: "string", short: "o" },
       help: { type: "boolean", short: "h" },
@@ -82,6 +85,7 @@ function run(argv: string[]): string {
     table: need("table"),
     ...(command === "generate" && { column: need("column") }),
     maxChars,
+    ...(o.suffix !== undefined && { suffix: o.suffix }),
     ...(o.constraint !== undefined && { constraint: o.constraint }),
     ...(o["features-column"] !== undefined && { featuresColumn: o["features-column"] }),
   });
