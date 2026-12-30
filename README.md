@@ -10,6 +10,9 @@ pg-checknet compiles a tiny trained model into plain SQL. Postgres scores each
 row on `INSERT` and `UPDATE`. There is no extension, no API call and no
 inference server.
 
+Its sister project [cel-checknet](https://github.com/Trapa-Eureka/cel-checknet) puts the same kind
+of network inside Kubernetes policies and Protovalidate rules.
+
 ```sh
 npx pg-checknet --help
 ```
