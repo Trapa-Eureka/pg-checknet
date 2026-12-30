@@ -1,7 +1,7 @@
 {
   "name": "pg-checknet",
-  "version": "0.1.0",
-  "description": "A neural network that lives inside a Postgres CHECK constraint.",
+  "version": "0.2.0",
+  "description": "A small neural network inside a database CHECK constraint. For Postgres and Oracle.",
   "type": "module",
   "license": "MIT",
   "author": "Jinho Son",
@@ -52,6 +52,10 @@
     "neural-network",
     "spam",
     "check-constraint",
-    "sql"
+    "sql",
+    "oracle",
+    "tibero",
+    "korean",
+    "multilingual"
   ]
 }

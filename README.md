@@ -16,9 +16,6 @@ npx pg-checknet --help
 
 It needs Node.js 22 or later. It only prints SQL and never connects to your database.
 
-> Languages other than English, Oracle, Tibero and training on your own data are new
-> and not on npm yet. For now, clone the repository and run `npm install && npm run build`.
-
 ## Use it
 
 Start in score mode. It stores what the model needs, and rejects nothing.
@@ -106,8 +103,20 @@ In Oracle the new column is invisible, so inserts without a column list keep wor
 | Database | State |
 | --- | --- |
 | Postgres 14 to 19 | Tested |
-| Oracle | Tested on Oracle Database Free in Docker. Insert speed is not measured yet |
+| Oracle | Tested on Oracle Database Free in Docker |
 | Tibero | Same SQL with small changes. **Never run on Tibero** |
+
+Insert speed on Oracle Database Free, in Docker on an Apple Silicon Mac, one run:
+
+| Setup | Text length | One row per `INSERT` | 500 rows per `INSERT` |
+| --- | --- | --- | --- |
+| No constraint | 1,000 | 0.26 ms | 0.004 ms/row |
+| Reject mode | 100 | 0.54 ms | 0.222 ms/row |
+| Reject mode | 1,000 | 1.88 ms | 1.502 ms/row |
+| Reject mode, linear | 1,000 | 1.76 ms | 1.467 ms/row |
+| Reject mode, Korean | 1,000 | 2.90 ms | 2.337 ms/row |
+
+`CLOB` columns took about the same time.
 
 ## Without internet access
 
