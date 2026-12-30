@@ -4,7 +4,7 @@ Each step must meet its "done" test before the next one starts.
 
 Status: steps 1 to 5 are written and pass locally on Postgres 14 to 19. Tests run locally
 with `npm run check`. There is no hosted CI.
-Step 6: v0.1.0.
+Step 6 is done: v0.1.0 is on GitHub and npm. Step 7 is written: `docs/index.html`.
 
 | Step | Work | Done when |
 | --- | --- | --- |

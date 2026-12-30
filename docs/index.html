@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pg-checknet: a neural network inside a CHECK constraint</title>
+<meta name="description" content="Type a comment. A real Postgres in your browser accepts it, or rejects it as spam.">
+<meta property="og:title" content="A neural network inside a Postgres CHECK constraint">
+<meta property="og:description" content="Type a comment. A real Postgres in your browser accepts it, or rejects it as spam.">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f5f8, #0d1117);
+  --panel: light-dark(#ffffff, #151b24);
+  --line: light-dark(#ccd4de, #2b3542);
+  --text: light-dark(#17202b, #dce3ec);
+  --dim: light-dark(#566373, #94a1b2);
+  --blue: light-dark(#0b62b8, #6cb6ff);
+  --red: light-dark(#b42318, #ff7b72);
+  --green: light-dark(#146c2e, #7ee787);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: clamp(28px, 6vw, 64px) 20px 72px; }
+h1 { font-size: clamp(1.75rem, 5.2vw, 2.7rem); line-height: 1.14; letter-spacing: -.02em; margin: 0 0 14px; text-wrap: balance; }
+h1 code { color: var(--blue); font-size: .92em; letter-spacing: -.03em; }
+h2 { font-size: 1.05rem; margin: 40px 0 10px; }
+p { margin: 0 0 14px; max-width: 62ch; }
+a { color: var(--blue); }
+code, pre, textarea { font-family: var(--mono); }
+.console { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-top: 28px; overflow: hidden; }
+form { padding: 20px; font: 15px/1.6 var(--mono); }
+form label { display: block; }
+.kw { color: var(--blue); }
+textarea { display: block; width: 100%; margin: 8px 0; padding: 12px; min-height: 84px; resize: vertical; font-size: 16px; line-height: 1.5; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+button { font: 600 15px/1 system-ui, sans-serif; min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+button:hover { border-color: var(--blue); }
+button[type=submit] { background: var(--blue); border-color: var(--blue); color: var(--panel); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+#reply { margin: 0; padding: 16px 20px; border-top: 1px solid var(--line); min-height: 78px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--dim); }
+#reply.ok { color: var(--green); }
+#reply.no { color: var(--red); }
+#why { padding: 16px 20px 20px; border-top: 1px solid var(--line); }
+#why p { margin-bottom: 12px; }
+.scale { position: relative; height: 10px; margin: 26px 0 30px; border-radius: 5px; background: linear-gradient(to right, var(--green) 0 var(--cut), var(--red) var(--cut) 100%); opacity: .9; }
+.scale i { position: absolute; top: -7px; left: var(--at); width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--panel); transition: left .25s ease-out; }
+.scale span { position: absolute; top: 16px; font-size: 13px; color: var(--dim); }
+.scale .r { right: 0; }
+#lit { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; font: 14px var(--mono); }
+#lit li { padding: 3px 9px; border: 1px solid var(--line); border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--mono); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { color: var(--dim); font-weight: 400; }
+td:first-child, th:first-child { width: 4ch; }
+details { margin-top: 14px; }
+summary { cursor: pointer; padding: 10px 0; }
+details pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; max-height: 340px; overflow: auto; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .scale i { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>A neural network inside a Postgres <code>CHECK</code> constraint</h1>
+  <p>Write a comment and insert it. The database reads it and decides by itself. This is a real Postgres running in your browser, so your text stays on this page.</p>
+
+  <div class="console">
+    <form id="form">
+      <label for="body"><span class="kw">insert into</span> comments (body) <span class="kw">values</span> ('</label>
+      <textarea id="body" maxlength="10000" spellcheck="false">URGENT! Claim your FREE prize now</textarea>
+      <div>');</div>
+      <div class="row">
+        <button type="submit" id="run" disabled>Insert row</button>
+        <button type="button" data-text="See you at lunch tomorrow">Try a normal one</button>
+        <button type="button" data-text="URGENT! You won a cash prize. Call 09061234567 now to claim">Try spam</button>
+        <button type="button" data-text="Urg3nt! Cla1m your fr33 pr1ze n0w">Try to fool it</button>
+      </div>
+    </form>
+    <pre id="reply" role="status" aria-live="polite">Starting Postgres. The first visit downloads up to 16 MB.</pre>
+    <div id="why" hidden>
+      <p id="verdict"></p>
+      <div class="scale" id="scale" aria-hidden="true"><i></i><span>fine</span><span class="r">spam</span></div>
+      <p id="litlabel"></p>
+      <ul id="lit"></ul>
+    </div>
+  </div>
+
+  <h2>Rows in the table</h2>
+  <table>
+    <thead><tr><th scope="col">id</th><th scope="col">body</th></tr></thead>
+    <tbody id="rows"><tr><td></td><td>No rows yet</td></tr></tbody>
+  </table>
+
+  <h2>How it works</h2>
+  <p>A generated column turns the text into 69 zeros and ones. The <code>CHECK</code> constraint multiplies them through 8 hidden neurons to get one score. It is all plain SQL, with no extension and no API call.</p>
+  <p>The model learned from old English SMS messages. It makes mistakes, and it does not understand other languages.</p>
+  <details>
+    <summary>Read the SQL that holds the network</summary>
+    <pre id="sql" tabindex="0"></pre>
+  </details>
+
+  <footer>
+    <code>npx pg-checknet --help</code> &nbsp; <a href="https://github.com/Trapa-Eureka/pg-checknet">Source on GitHub</a> &nbsp; <span id="version"></span>
+  </footer>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const reply = (text, kind = "") => { $("reply").textContent = text; $("reply").className = kind; };
+const RANGE = 10;
+const place = (score) => `${(Math.min(RANGE, Math.max(-RANGE, score)) + RANGE) * 50 / RANGE}%`;
+let db, demo, busy = false;
+
+async function start() {
+  const res = await fetch("demo.json");
+  if (!res.ok) throw new Error(`demo.json: ${res.status}`);
+  demo = await res.json();
+  const { PGlite } = await import(`https://cdn.jsdelivr.net/npm/@electric-sql/pglite@${demo.pglite}/dist/index.js`);
+  db = await PGlite.create();
+  await db.exec("create table preview (body text); create table comments (id int generated always as identity, body text);");
+  await db.exec(demo.preview + demo.score + demo.enforce);
+  $("sql").textContent = demo.score + "\n" + demo.enforce;
+  $("scale").style.setProperty("--cut", place(demo.threshold));
+  const { rows } = await db.query("show server_version");
+  $("version").textContent = `Postgres ${rows[0].server_version}`;
+  $("run").disabled = false;
+  reply("Ready. Press “Insert row”.");
+}
+
+async function insert() {
+  if (!db || busy) return;
+  busy = true;
+  $("run").disabled = true;
+  const text = $("body").value;
+  try {
+    try {
+      await db.query("insert into comments (body) values ($1)", [text]);
+      reply("INSERT 0 1", "ok");
+    } catch (e) {
+      if (e.code !== "23514") throw e;
+      reply(`ERROR:  ${e.message}\nSQLSTATE: ${e.code}`, "no");
+    }
+    await explain(text);
+    await list();
+  } catch (e) {
+    reply(`Something went wrong: ${e.message}`, "no");
+  } finally {
+    busy = false;
+    $("run").disabled = false;
+  }
+}
+
+/** Score the text in a table without the constraint, so rejected rows get a score too. */
+async function explain(text) {
+  const { rows } = await db.query(
+    "insert into preview (body) values ($1) returning checknet_features as f, preview_spam_score(checknet_features) as s", [text]);
+  await db.exec("truncate preview");
+  const { f, s } = rows[0];
+  const lit = demo.inputs.filter((_, i) => Number(f[i]) === 1);
+  $("verdict").textContent = `Score ${s.toFixed(2)}. The limit is ${demo.threshold.toFixed(2)}, so this row is ${s >= demo.threshold ? "rejected" : "accepted"}.`;
+  $("scale").style.setProperty("--at", place(s));
+  $("litlabel").textContent = lit.length ? `${lit.length} of ${demo.inputs.length} inputs switched on:` : `None of the ${demo.inputs.length} inputs switched on.`;
+  $("lit").replaceChildren(...lit.map((name) => Object.assign(document.createElement("li"), { textContent: name })));
+  $("why").hidden = false;
+}
+
+async function list() {
+  const { rows } = await db.query("select id, body from comments order by id desc limit 10");
+  if (!rows.length) return;
+  $("rows").replaceChildren(...rows.map((r) => {
+    const tr = document.createElement("tr");
+    for (const v of [r.id, r.body]) tr.append(Object.assign(document.createElement("td"), { textContent: v }));
+    return tr;
+  }));
+}
+
+$("form").addEventListener("submit", (e) => { e.preventDefault(); insert(); });
+for (const b of document.querySelectorAll("[data-text]")) {
+  b.addEventListener("click", () => { $("body").value = b.dataset.text; insert(); });
+}
+start().catch((e) => {
+  console.error(e);
+  reply("Postgres did not start. Check your connection and reload the page. An up-to-date browser is needed.", "no");
+});
+</script>
+</body>
+</html>

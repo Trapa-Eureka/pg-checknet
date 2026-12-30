@@ -4,6 +4,8 @@ A neural network that lives inside a Postgres `CHECK` constraint.
 
 ![Terminal demo: Postgres accepts a normal comment and rejects a spam comment with a CHECK constraint error](docs/demo.gif)
 
+**[Try it in your browser](https://trapa-eureka.github.io/pg-checknet/)**, with a real Postgres and nothing to install.
+
 pg-checknet compiles a tiny trained model into plain SQL. Postgres scores each
 row on `INSERT` and `UPDATE`. There is no extension, no API call and no
 inference server.
@@ -114,6 +116,7 @@ Tested on Postgres 14 to 19.
 npm install
 npm test                                   # in-process Postgres (PGlite)
 npm run check                              # everything, on Postgres 14 to 19
+npm run build:demo                         # refresh the data for the browser demo
 ```
 
 `npm run check` downloads free Postgres builds into `.cache/` and needs no Docker.
